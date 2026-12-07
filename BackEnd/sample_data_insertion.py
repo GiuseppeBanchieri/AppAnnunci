@@ -32,6 +32,9 @@ async def insert_sample_annuncio(annuncio: AnnuncioSampleData) -> None:
     nuovo_annuncio_db = models.Annuncio(**annuncio.model_dump())
     db.add(nuovo_annuncio_db)
     await db.flush()
+    n_inserzioni = 1
+    print(f'Annunci inseriti nel db:{n_inserzioni}')
+    n_inserzioni += 1
 
 
 async def insert_sample_data(data: list) -> None:
@@ -199,3 +202,4 @@ async def insert_sample_data(data: list) -> None:
 if __name__ == "__main__":
   data = load_data(sample_data_path)
   asyncio.run(insert_sample_data(data))
+  print('Fine inserimento dati')

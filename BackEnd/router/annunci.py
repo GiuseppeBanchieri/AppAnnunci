@@ -1,13 +1,14 @@
 from fastapi import Depends, status, APIRouter, HTTPException, Query
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, table, column
+from sqlalchemy import select, func, table, column, or_
 from typing import Annotated
 from math import ceil
 
 from database import get_db
 from models.annuncio_models import Annuncio
 from schemas.annuncio_schemas import AnnuncioResponse, AnnuncioCreate, AnnuncioPatch, ListaAnnunciPaginata
+from schemas.query_params_schemas import ListaAnnunciParametriRicerca
 from auth import jwt
 
 router = APIRouter(
@@ -18,19 +19,66 @@ router = APIRouter(
 
 @router.get('/', response_model=ListaAnnunciPaginata)
 async def get_all_annunci(db: Annotated[AsyncSession, Depends(get_db)],
+                    filter_params: Annotated[ListaAnnunciParametriRicerca, Query()],
                     ofs: Annotated[int, Query(ge=0, description='Numero di elementi da saltare per la paginazione, deve essere maggiore o uguale a 0, default è 0')] = 0,
                     lim: Annotated[int, Query(ge=1, le=50, description='Numero di elementi da ritornare per ogni pagina, deve essere uguale o inferiore a 50, default è 50')] = 50
                     ):
-  
-  annunci_query = await db.scalars(select(Annuncio).options(
-    selectinload(Annuncio.codice_lingua), selectinload(Annuncio.categoria), selectinload(Annuncio.sub_categoria), selectinload(Annuncio.tipo_contratto), selectinload(Annuncio.monte_ore), selectinload(Annuncio.codice_valuta), selectinload(Annuncio.unita_erogazione_salario), selectinload(Annuncio.regione), selectinload(Annuncio.citta), selectinload(Annuncio.formazione)
-    ).order_by(Annuncio.datetime_pubblicazione.desc()).limit(lim).offset(ofs))
+  #inserire vari parametri di ricerca
+  filtri = []
+  if filter_params.q is not None:
+    q = filter_params.q.strip()
+    if len(q) > 0:
+      q = f'%{filter_params.q.strip()}%'
+      filtri.append(or_(Annuncio.titolo.ilike(q), Annuncio.job_title.ilike(q), Annuncio.contenuto.ilike(q)))
+  if filter_params.id is not None:
+    filtri.append(Annuncio.id == filter_params.id)
+  if filter_params.pub is not None:
+    filtri.append(Annuncio.pubblicato == filter_params.pub)
+  if filter_params.cat_id is not None:
+    filtri.append(Annuncio.categoria_id == filter_params.cat_id)
+  if filter_params.scat_id is not None:
+    filtri.append(Annuncio.sub_categoria_id == filter_params.scat_id)
+  if filter_params.tc_id is not None:
+    filtri.append(Annuncio.tipo_contratto_id == filter_params.tc_id)
+  if filter_params.mo_id is not None:
+    filtri.append(Annuncio.monte_ore_id == filter_params.mo_id)
+  if filter_params.sw is not None:
+    filtri.append(Annuncio.smart_working == filter_params.sw)
+  if filter_params.smin is not None:
+    filtri.append(Annuncio.salario_min >= filter_params.smin)
+  if filter_params.smax is not None:
+    filtri.append(Annuncio.salario_max <= filter_params.smax)
+  if filter_params.sun_id is not None:
+    filtri.append(Annuncio.unita_erogazione_salario_id == filter_params.sun_id)
+  if filter_params.pub_da is not None:
+    filtri.append(Annuncio.datetime_pubblicazione >= filter_params.pub_da)
+  if filter_params.pub_a is not None:
+    filtri.append(Annuncio.datetime_pubblicazione <= filter_params.pub_a)
+  if filter_params.r_id is not None:
+    filtri.append(Annuncio.regione_id == filter_params.r_id)
+  if filter_params.c_id is not None:
+    filtri.append(Annuncio.citta_id == filter_params.c_id)
+  if filter_params.f_id is not None:
+    filtri.append(Annuncio.formazione_id == filter_params.f_id)
+
+  stmt = select(Annuncio).options(
+    selectinload(Annuncio.codice_lingua),
+    selectinload(Annuncio.categoria),
+    selectinload(Annuncio.sub_categoria),
+    selectinload(Annuncio.tipo_contratto),
+    selectinload(Annuncio.monte_ore),
+    selectinload(Annuncio.codice_valuta),
+    selectinload(Annuncio.unita_erogazione_salario),
+    selectinload(Annuncio.regione),
+    selectinload(Annuncio.citta),
+    selectinload(Annuncio.formazione)
+    ).where(*filtri).order_by(Annuncio.datetime_pubblicazione.desc()).limit(lim).offset(ofs)
+  annunci_query = await db.scalars(stmt)
   annunci = annunci_query.all()
-  if len(annunci) == 0:
-    raise HTTPException(status.HTTP_404_NOT_FOUND, detail='Errore: Non sono presenti annunci nel DB')
-  tot_ann = await db.scalar(select(func.count()).select_from(table(Annuncio.__tablename__, column('id'))))
+  
+  tot_ann = await db.scalar(select(func.count(Annuncio.id)).where(*filtri))
   tot_pag = ceil(tot_ann / lim)
-  pag_corr = ceil((ofs / lim) +1)
+  pag_corr = (ofs // lim) +1
   has_more = ofs + len(annunci) < tot_ann
   return ListaAnnunciPaginata(annunci= [AnnuncioResponse.model_validate(annuncio) for annuncio in annunci],
                               offset=ofs,

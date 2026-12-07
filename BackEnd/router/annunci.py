@@ -1,7 +1,7 @@
 from fastapi import Depends, status, APIRouter, HTTPException, Query
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, table, column, or_
+from sqlalchemy import select, func, or_
 from typing import Annotated
 from math import ceil
 
@@ -18,7 +18,7 @@ router = APIRouter(
 
 
 @router.get('/', response_model=ListaAnnunciPaginata)
-async def get_all_annunci(db: Annotated[AsyncSession, Depends(get_db)],
+async def get_lista_annunci(db: Annotated[AsyncSession, Depends(get_db)],
                     filter_params: Annotated[ListaAnnunciParametriRicerca, Query()],
                     ofs: Annotated[int, Query(ge=0, description='Numero di elementi da saltare per la paginazione, deve essere maggiore o uguale a 0, default è 0')] = 0,
                     lim: Annotated[int, Query(ge=1, le=50, description='Numero di elementi da ritornare per ogni pagina, deve essere uguale o inferiore a 50, default è 50')] = 50
@@ -115,7 +115,7 @@ async def post_annuncio(nuovo_annuncio: AnnuncioCreate, db: Annotated[AsyncSessi
 
 
 @router.put('/{annuncio_id}', response_model=AnnuncioResponse)
-async def put_post(annuncio_id: int, annuncio_modificato: AnnuncioCreate, db: Annotated[AsyncSession, Depends(get_db)],
+async def put_annuncio(annuncio_id: int, annuncio_modificato: AnnuncioCreate, db: Annotated[AsyncSession, Depends(get_db)],
              auth: Annotated[None, Depends(jwt.VerifyJWT(return_user_id=False))]):
   
   #Put crea una nuova risorsa o rimpiazza la risorsa identificata col contenuto della risposta, è un update completo
@@ -132,7 +132,7 @@ async def put_post(annuncio_id: int, annuncio_modificato: AnnuncioCreate, db: An
 
 
 @router.patch('/{annuncio_id}', response_model=AnnuncioResponse)
-async def patch_post(annuncio_id: int, annuncio_modificato: AnnuncioPatch, db: Annotated[AsyncSession, Depends(get_db)],
+async def patch_annuncio(annuncio_id: int, annuncio_modificato: AnnuncioPatch, db: Annotated[AsyncSession, Depends(get_db)],
              auth: Annotated[None, Depends(jwt.VerifyJWT(return_user_id=False))]):
   
   #Patch è un update parziale

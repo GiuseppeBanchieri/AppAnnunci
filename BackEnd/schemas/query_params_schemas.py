@@ -25,11 +25,13 @@ class ListaAnnunciParametriRicerca(BaseModel):
   def pub_da_validation(cls, date_value: datetime | date | None) -> datetime | None:
     if date_value is None:
       return None
-    if type(date_value) == date:
+    if isinstance(date_value, date):
       converted_date = datetime(year=date_value.year, month=date_value.month, day=date_value.day, tzinfo=UTC)
+      #print('date:', converted_date)
       return converted_date
     
     converted_date = datevalue_conv(date_value=date_value)
+    #print('datetime:', converted_date)
     return converted_date
 
   @field_validator('pub_a', mode='after')
@@ -37,11 +39,13 @@ class ListaAnnunciParametriRicerca(BaseModel):
   def pub_a_validation(cls, date_value: datetime | date | None) -> datetime | None:
     if date_value is None:
         return None
-    if type(date_value) == date:
+    if isinstance(date_value, date):
       converted_date = datetime(year=date_value.year, month=date_value.month, day=date_value.day, hour=23, minute=59, second=59, microsecond=999999, tzinfo=UTC)
+      #print('date:', converted_date)
       return converted_date
       
     converted_date = datevalue_conv(date_value=date_value)
+    #print('datetime:', converted_date)
     return converted_date
 
 

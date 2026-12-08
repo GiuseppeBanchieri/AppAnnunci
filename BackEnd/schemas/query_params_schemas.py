@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, field_validator
+from typing import Annotated
 from datetime import datetime, date, UTC
 
 
@@ -6,19 +7,19 @@ class ListaAnnunciParametriRicerca(BaseModel):
   q: str | None = Field(min_length=1, max_length=500, default=None)
   id:  int | None = Field(ge=1, default=None)
   pub: bool | None = Field(default=None)
-  cat_id: int | None = Field(ge=1, default=None)
-  scat_id:int | None = Field(ge=1, default=None)
-  tc_id: int | None = Field(ge=1, default=None)
-  mo_id: int | None = Field(ge=1, default=None)
+  cat_id: list[NumPositivo] | None = Field(default=None)
+  scat_id: list[NumPositivo] | None = Field(default=None)
+  tc_id: list[NumPositivo] | None = Field(default=None)
+  mo_id: list[NumPositivo] | None = Field(default=None)
   sw: bool | None = Field(default=None)
   smin: int | None = Field(ge=1, default=None)
   smax: int | None = Field(ge=1, default=None)
   sun_id: int | None = Field(ge=1, default=None)
   pub_da: datetime | date | None = Field(default=None)
   pub_a: datetime | date | None = Field(default=None)
-  r_id: int | None = Field(ge=1, default=None)
-  c_id: int | None = Field(ge=1, default=None)
-  f_id: int | None = Field(ge=1, default=None)
+  r_id: list[NumPositivo] | None = Field(default=None)
+  c_id: list[NumPositivo] | None = Field(default=None)
+  f_id: list[NumPositivo] | None = Field(default=None)
 
   @field_validator('pub_da', mode='after')
   @classmethod
@@ -48,6 +49,8 @@ class ListaAnnunciParametriRicerca(BaseModel):
     #print('datetime:', converted_date)
     return converted_date
 
+
+NumPositivo = Annotated[int, Field(ge=1)]
 
 def datevalue_conv(date_value: datetime) -> datetime:
   if date_value.tzinfo == UTC:

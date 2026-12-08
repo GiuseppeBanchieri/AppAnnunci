@@ -25,41 +25,41 @@ async def get_lista_annunci(db: Annotated[AsyncSession, Depends(get_db)],
                     ):
   #inserire vari parametri di ricerca
   filtri = []
-  if filter_params.q is not None:
+  if filter_params.q:
     q = filter_params.q.strip()
     if len(q) > 0:
       q = f'%{filter_params.q.strip()}%'
       filtri.append(or_(Annuncio.titolo.ilike(q), Annuncio.job_title.ilike(q), Annuncio.contenuto.ilike(q)))
-  if filter_params.id is not None:
+  if filter_params.id:
     filtri.append(Annuncio.id == filter_params.id)
-  if filter_params.pub is not None:
+  if filter_params.pub:
     filtri.append(Annuncio.pubblicato == filter_params.pub)
-  if filter_params.cat_id is not None:
-    filtri.append(Annuncio.categoria_id == filter_params.cat_id)
-  if filter_params.scat_id is not None:
-    filtri.append(Annuncio.sub_categoria_id == filter_params.scat_id)
-  if filter_params.tc_id is not None:
-    filtri.append(Annuncio.tipo_contratto_id == filter_params.tc_id)
-  if filter_params.mo_id is not None:
-    filtri.append(Annuncio.monte_ore_id == filter_params.mo_id)
-  if filter_params.sw is not None:
+  if filter_params.cat_id:
+    filtri.append(Annuncio.categoria_id.in_(filter_params.cat_id))
+  if filter_params.scat_id:
+    filtri.append(Annuncio.sub_categoria_id.in_(filter_params.scat_id))
+  if filter_params.tc_id:
+    filtri.append(Annuncio.tipo_contratto_id.in_(filter_params.tc_id))
+  if filter_params.mo_id:
+    filtri.append(Annuncio.monte_ore_id.in_(filter_params.mo_id))
+  if filter_params.sw:
     filtri.append(Annuncio.smart_working == filter_params.sw)
-  if filter_params.smin is not None:
+  if filter_params.smin:
     filtri.append(Annuncio.salario_min >= filter_params.smin)
-  if filter_params.smax is not None:
+  if filter_params.smax:
     filtri.append(Annuncio.salario_max <= filter_params.smax)
-  if filter_params.sun_id is not None:
+  if filter_params.sun_id:
     filtri.append(Annuncio.unita_erogazione_salario_id == filter_params.sun_id)
-  if filter_params.pub_da is not None:
+  if filter_params.pub_da:
     filtri.append(Annuncio.datetime_pubblicazione >= filter_params.pub_da)
-  if filter_params.pub_a is not None:
+  if filter_params.pub_a:
     filtri.append(Annuncio.datetime_pubblicazione <= filter_params.pub_a)
-  if filter_params.r_id is not None:
-    filtri.append(Annuncio.regione_id == filter_params.r_id)
-  if filter_params.c_id is not None:
-    filtri.append(Annuncio.citta_id == filter_params.c_id)
-  if filter_params.f_id is not None:
-    filtri.append(Annuncio.formazione_id == filter_params.f_id)
+  if filter_params.r_id:
+    filtri.append(Annuncio.regione_id.in_(filter_params.r_id))
+  if filter_params.c_id:
+    filtri.append(Annuncio.citta_id.in_(filter_params.c_id))
+  if filter_params.f_id:
+    filtri.append(Annuncio.formazione_id.in_(filter_params.f_id))
 
   stmt = select(Annuncio).options(
     selectinload(Annuncio.codice_lingua),

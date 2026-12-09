@@ -17,7 +17,7 @@ router = APIRouter(
 )
 
 
-@router.get('/', response_model=ListaAnnunciPaginata)
+@router.get('', response_model=ListaAnnunciPaginata)
 async def get_lista_annunci(db: Annotated[AsyncSession, Depends(get_db)],
                     filter_params: Annotated[ListaAnnunciParametriRicerca, Query()],
                     ofs: Annotated[int, Query(ge=0, description='Numero di elementi da saltare per la paginazione, deve essere maggiore o uguale a 0, default è 0')] = 0,
@@ -103,7 +103,7 @@ async def get_one_annuncio(annuncio_id: int, db: Annotated[AsyncSession, Depends
     return annuncio
 
 
-@router.post('/', status_code=status.HTTP_201_CREATED, response_model=AnnuncioResponse)
+@router.post('', status_code=status.HTTP_201_CREATED, response_model=AnnuncioResponse)
 async def post_annuncio(nuovo_annuncio: AnnuncioCreate, db: Annotated[AsyncSession, Depends(get_db)],
                   auth: Annotated[None, Depends(jwt.VerifyJWT(return_user_id=False))]):
   

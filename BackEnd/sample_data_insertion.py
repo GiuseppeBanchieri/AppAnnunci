@@ -14,15 +14,16 @@ db = AsyncSessionLocal()
 sample_data_path = './test_data/job_postings_2000.json'
 
 
-
 def load_data(path: str) -> List[Dict]:
   with open(path, 'r', encoding='utf-8') as file:
     data: List[Dict] = json.load(file)
     return data
 
+
 def sanitize_string_input(string_input: str) -> str:
   #funzione per sanitizzare l'input str di metadati che devono essere unique. Questa sanitizzazione serve solo ad avere un formatting consistente per questi valori.
   return re.sub(r'\s+', ' ', string_input.strip().lower())
+
 
 async def insert_sample_annuncio(annuncio: AnnuncioSampleData) -> None:
 

@@ -18,7 +18,7 @@ class UserResponsePrivate(UserBase):
   model_config = ConfigDict(from_attributes=True)
 
 class JWToken(BaseModel):
-  acces_token: str
+  access_token: str
   type: str
 
 class ForgotPasswordRequest(BaseModel):

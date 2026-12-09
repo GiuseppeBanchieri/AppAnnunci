@@ -19,7 +19,7 @@ router = APIRouter(
 )
 
 
-@router.post('/', response_model=UserResponsePrivate, status_code=status.HTTP_201_CREATED)
+@router.post('', response_model=UserResponsePrivate, status_code=status.HTTP_201_CREATED)
 async def create_user(new_user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
 
   existing_user_query = await db.scalars(select(User).where(User.email == new_user.email))
@@ -56,7 +56,7 @@ async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: 
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Email o password non corrette', headers={'WWW-Authenticate':'Bearer'})
 
   return JWToken(
-    acces_token=jwt.jwt_create(data={'sub': str(user.id)}),
+    access_token=jwt.jwt_create(data={'sub': str(user.id)}),
     type='bearer'
     )
 

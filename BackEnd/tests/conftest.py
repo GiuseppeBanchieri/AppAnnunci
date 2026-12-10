@@ -75,21 +75,21 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
 @pytest.fixture
 async def add_annuncio_metadata(db_session: AsyncGenerator[AsyncSession]) -> dict[str, int]:
 
-  test_val = 'test'
-  codice_lingua = models.CodiceLingua(codice=test_val)
-  categoria = models.Categoria(categoria=test_val)
-  tipo_contratto = models.TipoContratto(tipo=test_val)
-  monte_ore = models.MonteOre(monte_ore=test_val)
-  codice_valuta = models.CodiceValuta(codice=test_val)
-  unita_erogazione_salario = models.UnitaErogazioneSalario(unita=test_val)
-  regione = models.Regione(regione=test_val)
-  formazione = models.Formazione(titolo=test_val)
+  val = 'test'
+  codice_lingua = models.CodiceLingua(codice=val)
+  categoria = models.Categoria(categoria=val)
+  tipo_contratto = models.TipoContratto(tipo=val)
+  monte_ore = models.MonteOre(monte_ore=val)
+  codice_valuta = models.CodiceValuta(codice=val)
+  unita_erogazione_salario = models.UnitaErogazioneSalario(unita=val)
+  regione = models.Regione(regione=val)
+  formazione = models.Formazione(titolo=val)
 
   db_session.add_all([codice_lingua, categoria, tipo_contratto, monte_ore, codice_valuta, unita_erogazione_salario, regione, formazione])
   await db_session.flush()
 
-  sub_categoria = models.SubCategoria(sub_categoria=test_val, categorie_id=categoria.id)
-  citta = models.Citta(citta=test_val, regione_id=regione.id)
+  sub_categoria = models.SubCategoria(sub_categoria=val, categorie_id=categoria.id)
+  citta = models.Citta(citta=val, regione_id=regione.id)
 
   db_session.add_all([sub_categoria, citta])
   await db_session.flush()

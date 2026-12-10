@@ -87,6 +87,50 @@ async def test_paginazione(client: AsyncClient, add_annuncio_metadata: dict[str,
 
 
 @pytest.mark.anyio
+async def test_filtri(client: AsyncClient, add_annuncio_metadata: dict[str, int]):
+  user = await create_test_user(client)
+  token = await login_user(client)
+  auth_header = make_auth_header(token)
+
+  test_val = 'test'
+  req_payload = {
+    "titolo": test_val,
+    "contenuto": test_val,
+    "pubblicato": True,
+    "smart_working": False,
+    "job_title": test_val,
+    "salario_min": 20000,
+    "salario_max": 23000,
+    "datetime_pubblicazione": str(datetime.now(UTC)),
+    "datetime_chiusura": None,
+    **add_annuncio_metadata
+  }
+  post_response = await client.post('/api/annunci',
+                               json=req_payload,
+                               headers=auth_header)
+  assert post_response.status_code == 201
+
+  response = await client.get(f'/api/annunci?q=test&pub=true&cat_id={add_annuncio_metadata['categoria_id']}&scat_id={add_annuncio_metadata['sub_categoria_id']}&r_id={add_annuncio_metadata['regione_id']}&c_id={add_annuncio_metadata['citta_id']}')
+  assert response.status_code == 200
+  data = response.json()
+  assert len(data['annunci']) == 1
+  for key in add_annuncio_metadata.keys():
+    assert data['annunci'][0][key[:-3]]['id'] == add_annuncio_metadata[key]
+
+  response = await client.get('/api/annunci?q=test&pub=false')
+  data = response.json()
+  assert len(data['annunci']) == 0
+
+  response = await client.get('/api/annunci?q=test&pub=true&smin=25000')
+  data = response.json()
+  assert len(data['annunci']) == 0
+
+  response = await client.get(f'/api/annunci?pub_a={datetime.today()}')
+  data = response.json()
+  assert datetime.now(UTC) - timedelta(seconds=1) <= datetime.fromisoformat(data['annunci'][0]['datetime_pubblicazione']) <= datetime.now(UTC) + timedelta(seconds=1)
+
+
+@pytest.mark.anyio
 async def test_post_annuncio(client: AsyncClient, add_annuncio_metadata: dict[str, int]):
   user = await create_test_user(client)
   token = await login_user(client)

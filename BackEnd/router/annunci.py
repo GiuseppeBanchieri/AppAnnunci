@@ -32,7 +32,7 @@ async def get_lista_annunci(db: Annotated[AsyncSession, Depends(get_db)],
       filtri.append(or_(Annuncio.titolo.ilike(q), Annuncio.job_title.ilike(q), Annuncio.contenuto.ilike(q)))
   if filter_params.id:
     filtri.append(Annuncio.id == filter_params.id)
-  if filter_params.pub:
+  if filter_params.pub is not None:
     filtri.append(Annuncio.pubblicato == filter_params.pub)
   if filter_params.cat_id:
     filtri.append(Annuncio.categoria_id.in_(filter_params.cat_id))

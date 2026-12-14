@@ -111,6 +111,7 @@ async def add_annuncio_metadata(db_session: AsyncGenerator[AsyncSession]) -> dic
 async def create_test_user(client: AsyncClient,
                            email: str = 'test@esempio.com', nome: str = 'NomeTest', cognome: str = 'CognomeTest' , password: str = 'Testpassword'
                            ) -> dict:
+  
   response = await client.post('/api/users',
                                json={"email": email,
                                      "nome": nome,
@@ -125,6 +126,7 @@ async def login_user(client: AsyncClient,
                      email: str = 'test@esempio.com',
                      password: str = 'Testpassword'
                      ) -> str:
+  
   response = await client.post('/api/users/login',
                                data={"username": email,
                                      "password": password})

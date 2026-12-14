@@ -3,6 +3,7 @@ from httpx import AsyncClient
 from unittest.mock import patch, AsyncMock
 
 from tests.conftest import make_auth_header, create_test_user, login_user
+from auth.jwt import jwt_create
 
 
 @pytest.mark.anyio
@@ -44,3 +45,34 @@ async def test_email_password_dimenticata(client: AsyncClient):
     assert kwargs['mail_recipient'] == 'test@esempio.com'
     assert kwargs['nome_user'] == 'NomeTest'
     assert 'token' in kwargs
+
+
+@pytest.mark.anyio
+async def test_login(client: AsyncClient):
+  user_data = await create_test_user(client)
+
+  response = await client.post('/api/users/login', data={"username": "test@esempio.com", "password": "Testpassword"})
+  assert response.status_code == 200
+  data = response.json()
+  assert 'access_token' in data
+  assert data['type'] == 'bearer'
+  assert data['access_token'] == jwt_create({"sub": str(user_data['id'])})
+
+
+@pytest.mark.anyio
+async def test_login_pw_sbagliata(client: AsyncClient):
+  user_data = await create_test_user(client)
+
+  response = await client.post('/api/users/login', data={"username": "test@esempio.com", "password": "Testpassword2"})
+  assert response.status_code == 401
+  assert response.json()['detail'] == 'Email o password non corrette'
+
+
+@pytest.mark.anyio
+async def test_login_mail_sbagliata(client: AsyncClient):
+  user_data = await create_test_user(client)
+
+  response = await client.post('/api/users/login', data={"username": "test2@esempio.com", "password": "Testpassword"})
+  assert response.status_code == 401
+  assert response.json()['detail'] == 'Email o password non corrette'
+

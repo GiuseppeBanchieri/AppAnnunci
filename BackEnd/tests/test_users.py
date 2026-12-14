@@ -1,6 +1,8 @@
 import pytest
 from httpx import AsyncClient
 from unittest.mock import patch, AsyncMock
+from sqlalchemy.ext.asyncio import AsyncSession
+from collections.abc import AsyncGenerator
 
 from tests.conftest import make_auth_header, create_test_user, login_user
 from auth.jwt import jwt_create
@@ -76,3 +78,46 @@ async def test_login_mail_sbagliata(client: AsyncClient):
   assert response.status_code == 401
   assert response.json()['detail'] == 'Email o password non corrette'
 
+
+@pytest.mark.anyio
+async def test_me(client: AsyncClient):
+  user = await create_test_user(client)
+  token = await login_user(client)
+  auth_header = make_auth_header(token)
+
+  response = await client.get('/api/users/me', headers=auth_header)
+  data = response.json()
+  for key in ('email', 'nome', 'cognome', 'id'):
+    assert data[key] == user[key]
+
+
+@pytest.mark.anyio
+async def test_cambio_password_loggato(client: AsyncClient):
+  user = await create_test_user(client)
+  token = await login_user(client)
+  auth_header = make_auth_header(token)
+
+  response = await client.patch('/api/users/me/password', json={"current_password": "Testpassword", "new_password":"NuovaPasswordTest"}, headers=auth_header)
+  assert response.status_code == 200
+  new_token = await login_user(client, password="NuovaPasswordTest")
+  assert new_token is not None
+
+
+@pytest.mark.anyio
+async def test_cambio_password_pw_sbagliata(client: AsyncClient):
+  user = await create_test_user(client)
+  token = await login_user(client)
+  auth_header = make_auth_header(token)
+
+  response = await client.patch('/api/users/me/password', json={"current_password": "Testpassword2", "new_password":"NuovaPasswordTest"}, headers=auth_header)
+  assert response.status_code == 400
+  assert response.json()['detail'] == 'Password vecchia non corretta o uguale a password nuova'
+
+
+@pytest.mark.anyio
+async def test_cambio_password_no_login(client: AsyncClient):
+  user = await create_test_user(client)
+
+  response = await client.patch('/api/users/me/password', json={"current_password": "Testpassword2", "new_password":"NuovaPasswordTest"})
+  assert response.status_code == 401
+  assert response.json()['detail'] == 'Not authenticated'

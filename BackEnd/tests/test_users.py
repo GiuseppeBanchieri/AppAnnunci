@@ -1,5 +1,6 @@
 import pytest
 from httpx import AsyncClient
+from unittest.mock import patch, AsyncMock
 
 from tests.conftest import make_auth_header, create_test_user, login_user
 
@@ -29,3 +30,17 @@ async def test_creazione_user(client: AsyncClient):
   assert data['cognome'] == 'nuovo_user_test'
   assert 'id' in data
   assert 'password' or 'password_hash' not in data
+
+
+@pytest.mark.anyio
+async def test_email_password_dimenticata(client: AsyncClient):
+  await create_test_user(client)
+
+  with patch('router.users.send_forgotten_pw_email', new_callable=AsyncMock) as mock_send:
+    response = await client.post('api/users/password_dimenticata', json={"email": "test@esempio.com"})
+    assert response.status_code == 202
+    mock_send.assert_awaited_once()
+    kwargs = mock_send.call_args.kwargs
+    assert kwargs['mail_recipient'] == 'test@esempio.com'
+    assert kwargs['nome_user'] == 'NomeTest'
+    assert 'token' in kwargs

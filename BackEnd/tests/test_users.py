@@ -62,18 +62,12 @@ async def test_login(client: AsyncClient):
 
 
 @pytest.mark.anyio
-async def test_login_pw_sbagliata(client: AsyncClient):
+async def test_login_credenziali_sbagliate(client: AsyncClient):
   user_data = await create_test_user(client)
 
   response = await client.post('/api/users/login', data={"username": "test@esempio.com", "password": "Testpassword2"})
   assert response.status_code == 401
   assert response.json()['detail'] == 'Email o password non corrette'
-
-
-@pytest.mark.anyio
-async def test_login_mail_sbagliata(client: AsyncClient):
-  user_data = await create_test_user(client)
-
   response = await client.post('/api/users/login', data={"username": "test2@esempio.com", "password": "Testpassword"})
   assert response.status_code == 401
   assert response.json()['detail'] == 'Email o password non corrette'
@@ -121,3 +115,33 @@ async def test_cambio_password_no_login(client: AsyncClient):
   response = await client.patch('/api/users/me/password', json={"current_password": "Testpassword2", "new_password":"NuovaPasswordTest"})
   assert response.status_code == 401
   assert response.json()['detail'] == 'Not authenticated'
+
+
+@pytest.mark.anyio
+async def test_patch_user(client: AsyncClient):
+  user = await create_test_user(client)
+  token = await login_user(client)
+  auth_header = make_auth_header(token)
+
+  response = await client.patch(f"/api/users/{user['id']}", json={"nome":"NuovoNome"}, headers=auth_header)
+  assert response.status_code == 200
+  assert response.json()['nome'] == 'NuovoNome'
+
+
+@pytest.mark.anyio
+async def test_patch_user_no_login(client: AsyncClient):
+  user = await create_test_user(client)
+  response = await client.patch(f"/api/users/{user['id']}", json={"nome":"NuovoNome"})
+  assert response.status_code == 401
+
+
+@pytest.mark.anyio
+async def test_patch_user_mail_usata(client: AsyncClient):
+  user = await create_test_user(client)
+  token = await login_user(client)
+  auth_header = make_auth_header(token)
+  other_user = await create_test_user(client, email='test2@esempio.com')
+
+  response = await client.patch(f"/api/users/{user['id']}", json={"email":"test2@esempio.com"}, headers=auth_header)
+  assert response.status_code == 400
+  assert response.json()['detail'] == 'Indirizzo mail è già assegnato ad un utente'

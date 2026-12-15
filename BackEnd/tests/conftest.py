@@ -8,10 +8,13 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy import NullPool
+from datetime import datetime, timedelta, UTC
 
 from database import Base, get_db
 from main import app
 from models import annuncio_models as models
+from models.user_models import PasswordResetToken
+from auth import pw_reset
 
 
 pytest_plugins = ['anyio']
@@ -106,6 +109,16 @@ async def add_annuncio_metadata(db_session: AsyncGenerator[AsyncSession]) -> dic
     "citta_id": citta.id,
     "formazione_id": formazione.id
   }
+
+@pytest.fixture
+async def create_forgotten_pw_token(db_session: AsyncGenerator[AsyncSession], client: AsyncClient) -> dict:
+  user_data = await create_test_user(client)
+  token = pw_reset.generate_reset_token()
+  pw_reset_token_db = PasswordResetToken(token_hash= pw_reset.hash_reset_token(token), scadenza= datetime.now(UTC) + timedelta(minutes=60), user_id= user_data['id'])
+  db_session.add_all([pw_reset_token_db])
+  await db_session.flush()
+  user_data['token'] = token
+  return user_data
 
 
 async def create_test_user(client: AsyncClient,

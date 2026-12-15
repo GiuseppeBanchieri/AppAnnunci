@@ -1,10 +1,8 @@
 import pytest
 from httpx import AsyncClient
 from unittest.mock import patch, AsyncMock
-from sqlalchemy.ext.asyncio import AsyncSession
-from collections.abc import AsyncGenerator
 
-from tests.conftest import make_auth_header, create_test_user, login_user
+from tests.conftest import make_auth_header, create_test_user, login_user, create_forgotten_pw_token, db_session
 from auth.jwt import jwt_create
 
 
@@ -145,3 +143,18 @@ async def test_patch_user_mail_usata(client: AsyncClient):
   response = await client.patch(f"/api/users/{user['id']}", json={"email":"test2@esempio.com"}, headers=auth_header)
   assert response.status_code == 400
   assert response.json()['detail'] == 'Indirizzo mail è già assegnato ad un utente'
+
+
+@pytest.mark.anyio
+async def test_pw_reset(client: AsyncClient, create_forgotten_pw_token: dict[str]):
+  response = await client.post('/api/users/password_reset', json={"token": create_forgotten_pw_token['token'], "new_password": "Testpassword2"})
+  assert response.status_code == 200
+  #Controllo se il token è stato cancellato
+  response = await client.post('/api/users/password_reset', json={"token": create_forgotten_pw_token['token'], "new_password": "Testpassword3"})
+  assert response.status_code == 400
+
+
+@pytest.mark.anyio
+async def test_pw_reset_token_sbagliato(client: AsyncClient):
+  response = await client.post('/api/users/password_reset', json={"token": "esempiotokenerrato", "new_password": "Testpassword2"})
+  assert response.status_code == 400

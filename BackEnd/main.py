@@ -2,13 +2,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from database import engine
-from router import annunci, users
+from router import annunci, users, metadati_annunci
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-  """  async with engine.begin() as conn:
-    await conn.run_sync(Base.metadata.create_all)"""
   yield
   await engine.dispose()
 
@@ -16,6 +14,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(annunci.router)
 app.include_router(users.router)
+app.include_router(metadati_annunci.router)
 
 @app.get('/api')
 def example():

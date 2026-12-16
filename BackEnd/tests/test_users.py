@@ -2,7 +2,7 @@ import pytest
 from httpx import AsyncClient
 from unittest.mock import patch, AsyncMock
 
-from tests.conftest import make_auth_header, create_test_user, login_user, create_forgotten_pw_token, db_session
+from tests.conftest import make_auth_header, create_test_user, login_user, create_forgotten_pw_token
 from auth.jwt import jwt_create
 
 

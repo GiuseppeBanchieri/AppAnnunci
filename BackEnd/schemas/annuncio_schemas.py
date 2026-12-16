@@ -1,6 +1,8 @@
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 
+from schemas.metadati_annunci_schemas import CodiceLinguaResponse, CategoriaResponse, SubCategoriaResponse, TipoContrattoResponse, MonteOreResponse, CodiceValutaResponse, UnitaErogazioneSalarioResponse, RegioneResponse, CittaResponse, FormazioneResponse
+
 
 class ListaAnnunciPaginata(BaseModel):
   annunci: list[AnnuncioResponse]
@@ -21,7 +23,6 @@ class AnnuncioBase(BaseModel):
   salario_max: int | None = Field(default= None)
   datetime_pubblicazione : datetime | None = Field(default= None)
   datetime_chiusura : datetime | None = Field(default= None)
-
 
 class AnnuncioCreate(AnnuncioBase):
   codice_lingua_id: int | None = Field(default= None)
@@ -54,56 +55,5 @@ class AnnuncioResponse(AnnuncioBase):
   citta: CittaResponse | None = Field(default= None)
   formazione: FormazioneResponse | None = Field(default= None)
 
-  model_config = ConfigDict(from_attributes=True)
-
-
-class CodiceLinguaResponse(BaseModel):
-  id: int | None = Field(default= None)
-  codice: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-
-class CategoriaResponse(BaseModel):
-  id: int | None = Field(default= None)
-  categoria: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-
-class SubCategoriaResponse(BaseModel):
-  id: int | None = Field(default= None)
-  sub_categoria: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-
-class TipoContrattoResponse(BaseModel):
-  id: int | None = Field(default= None)
-  tipo: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-
-class MonteOreResponse(BaseModel):
-  id: int | None = Field(default= None)
-  monte_ore: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-  
-class CodiceValutaResponse(BaseModel):
-  id: int | None = Field(default= None)
-  codice: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-  
-class UnitaErogazioneSalarioResponse(BaseModel):
-  id: int | None = Field(default= None)
-  unita: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-  
-class RegioneResponse(BaseModel):
-  id: int | None = Field(default= None)
-  regione: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-  
-class CittaResponse(BaseModel):
-  id: int | None = Field(default= None)
-  citta: str | None = Field(default= None)
-  model_config = ConfigDict(from_attributes=True)
-  
-class FormazioneResponse(BaseModel):
-  id: int | None = Field(default= None)
-  titolo: str | None = Field(default= None)
   model_config = ConfigDict(from_attributes=True)
   

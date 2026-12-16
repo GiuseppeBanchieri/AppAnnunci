@@ -3,6 +3,17 @@ from typing import Annotated
 from datetime import datetime, date, UTC
 
 
+NumPositivo = Annotated[int, Field(ge=1)]
+
+def datevalue_conv(date_value: datetime) -> datetime:
+  if date_value.tzinfo == UTC:
+    return date_value
+  
+  converted_date = date_value.astimezone(UTC)
+  #print('Convertiti:', converted_date.tzinfo, converted_date,'\n', 'Vecchi:', date_value)
+  return converted_date
+
+
 class ListaAnnunciParametriRicerca(BaseModel):
   q: str | None = Field(min_length=1, max_length=500, default=None)
   id:  int | None = Field(ge=1, default=None)
@@ -48,14 +59,3 @@ class ListaAnnunciParametriRicerca(BaseModel):
     converted_date = datevalue_conv(date_value=date_value)
     #print('datetime:', converted_date)
     return converted_date
-
-
-NumPositivo = Annotated[int, Field(ge=1)]
-
-def datevalue_conv(date_value: datetime) -> datetime:
-  if date_value.tzinfo == UTC:
-    return date_value
-  
-  converted_date = date_value.astimezone(UTC)
-  #print('Convertiti:', converted_date.tzinfo, converted_date,'\n', 'Vecchi:', date_value)
-  return converted_date

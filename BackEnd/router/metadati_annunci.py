@@ -5,7 +5,7 @@ from sqlalchemy import select, literal, union_all, inspect, Integer
 
 from database import get_db
 from schemas.metadati_annunci_schemas import MetadatiAnnunciResponse, MetadatiAnnuncioSingoloResponse
-from models.annuncio_models import CodiceLingua, Categoria, SubCategoria, TipoContratto, MonteOre, CodiceValuta, UnitaErogazioneSalario, Regione, Citta, Formazione
+from models.annuncio_metadati_models import CodiceLingua, Categoria, SubCategoria, TipoContratto, MonteOre, CodiceValuta, UnitaErogazioneSalario, Regione, Citta, Formazione
 
 
 router = APIRouter(

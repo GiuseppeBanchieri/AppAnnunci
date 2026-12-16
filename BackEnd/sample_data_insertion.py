@@ -7,6 +7,7 @@ import re
 
 from database import AsyncSessionLocal
 from models import annuncio_models as models
+from models import annuncio_metadati_models as models
 from schemas.sample_data_schema import AnnuncioSampleData
 
 

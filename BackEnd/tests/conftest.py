@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, UTC
 
 from database import Base, get_db
 from main import app
-from models import annuncio_models as models
+from models import annuncio_metadati_models as models
 from models.user_models import PasswordResetToken
 from auth import pw_reset
 

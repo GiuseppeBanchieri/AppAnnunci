@@ -1,8 +1,8 @@
 import os
 from collections.abc import AsyncGenerator
 
-os.environ['DATABASE_URL'] = f'postgresql+asyncpg://test_user:test_password@localhost:5432/app_annunci_test'
-os.environ['JWT_SECRET_KEY'] = 'test_secret_key_12981317239163198317292'
+os.environ["DATABASE_URL"] = f"postgresql+asyncpg://test_user:test_password@localhost:5432/app_annunci_test"
+os.environ["JWT_SECRET_KEY"] = "test_secret_key_12981317239163198317292"
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -17,20 +17,20 @@ from models.user_models import PasswordResetToken
 from auth import pw_reset
 
 
-pytest_plugins = ['anyio']
+pytest_plugins = ["anyio"]
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def anyio_backend():
-  return 'asyncio'
+  return "asyncio"
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def test_engine(): 
-  engine = create_async_engine(os.environ['DATABASE_URL'], poolclass=NullPool)
+  engine = create_async_engine(os.environ["DATABASE_URL"], poolclass=NullPool)
   return engine
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 async def setup_database(test_engine):
   async with test_engine.begin() as conn:
     await conn.run_sync(Base.metadata.create_all)
@@ -50,7 +50,7 @@ async def db_session(test_engine, setup_database) -> AsyncGenerator[AsyncSession
   test_async_session = async_sessionmaker(bind=conn,
                                           class_=AsyncSession,
                                           expire_on_commit=False,
-                                          join_transaction_mode='create_savepoint')
+                                          join_transaction_mode="create_savepoint")
 
   async with test_async_session() as session:
     try:
@@ -69,7 +69,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
   app.dependency_overrides[get_db] = override_get_db
 
   async with AsyncClient(transport=ASGITransport(app=app),
-                         base_url='http://test') as client:
+                         base_url="http://test") as client:
     yield client
 
   app.dependency_overrides.clear()
@@ -78,7 +78,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
 @pytest.fixture
 async def add_annuncio_metadata(db_session: AsyncGenerator[AsyncSession]) -> dict[str, int]:
 
-  val = 'test'
+  val = "test"
   codice_lingua = models.CodiceLingua(codice=val)
   categoria = models.Categoria(categoria=val)
   tipo_contratto = models.TipoContratto(tipo=val)
@@ -114,38 +114,38 @@ async def add_annuncio_metadata(db_session: AsyncGenerator[AsyncSession]) -> dic
 async def create_forgotten_pw_token(db_session: AsyncGenerator[AsyncSession], client: AsyncClient) -> dict:
   user_data = await create_test_user(client)
   token = pw_reset.generate_reset_token()
-  pw_reset_token_db = PasswordResetToken(token_hash= pw_reset.hash_reset_token(token), scadenza= datetime.now(UTC) + timedelta(minutes=60), user_id= user_data['id'])
+  pw_reset_token_db = PasswordResetToken(token_hash= pw_reset.hash_reset_token(token), scadenza= datetime.now(UTC) + timedelta(minutes=60), user_id= user_data["id"])
   db_session.add_all([pw_reset_token_db])
   await db_session.flush()
-  user_data['token'] = token
+  user_data["token"] = token
   return user_data
 
 
 async def create_test_user(client: AsyncClient,
-                           email: str = 'test@esempio.com', nome: str = 'NomeTest', cognome: str = 'CognomeTest' , password: str = 'Testpassword'
+                           email: str = "test@esempio.com", nome: str = "NomeTest", cognome: str = "CognomeTest" , password: str = "Testpassword"
                            ) -> dict:
   
-  response = await client.post('/api/users',
+  response = await client.post("/api/users",
                                json={"email": email,
                                      "nome": nome,
                                      "cognome": cognome,
                                      "password": password})
   
-  assert response.status_code == 201, f'User non creato: {response.text}'
+  assert response.status_code == 201, f"User non creato: {response.text}"
   return response.json()
 
 
 async def login_user(client: AsyncClient,
-                     email: str = 'test@esempio.com',
-                     password: str = 'Testpassword'
+                     email: str = "test@esempio.com",
+                     password: str = "Testpassword"
                      ) -> str:
   
-  response = await client.post('/api/users/login',
+  response = await client.post("/api/users/login",
                                data={"username": email,
                                      "password": password})
 
-  assert response.status_code == 200, f'Login non riuscito: {response.text}'
-  return response.json()['access_token']
+  assert response.status_code == 200, f"Login non riuscito: {response.text}"
+  return response.json()["access_token"]
 
 
 def make_auth_header(token: str) -> dict[str, str]:

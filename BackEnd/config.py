@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
   password_reset_frontend_url: str
 
-  model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', extra='ignore')
+  model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
 settings = Settings()

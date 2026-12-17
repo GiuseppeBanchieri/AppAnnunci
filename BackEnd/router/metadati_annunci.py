@@ -9,11 +9,11 @@ from models.annuncio_metadati_models import CodiceLingua, Categoria, SubCategori
 
 
 router = APIRouter(
-  prefix='/api/metadati/annunci',
-  tags=['Metadati annunci']
+  prefix="/api/metadati/annunci",
+  tags=["Metadati annunci"]
 )
 
-@router.get('', response_model= MetadatiAnnunciResponse)
+@router.get("", response_model= MetadatiAnnunciResponse)
 async def get_metadati_annunci(db: Annotated[AsyncSession, Depends(get_db)]):
   
   tables = (CodiceLingua, Categoria, TipoContratto, MonteOre, CodiceValuta, UnitaErogazioneSalario, Regione, Formazione, SubCategoria, Citta)

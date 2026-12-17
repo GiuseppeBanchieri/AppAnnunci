@@ -10,7 +10,7 @@ def datevalue_conv(date_value: datetime) -> datetime:
     return date_value
   
   converted_date = date_value.astimezone(UTC)
-  #print('Convertiti:', converted_date.tzinfo, converted_date,'\n', 'Vecchi:', date_value)
+  #print("Convertiti:", converted_date.tzinfo, converted_date,"\n", "Vecchi:", date_value)
   return converted_date
 
 
@@ -32,30 +32,30 @@ class ListaAnnunciParametriRicerca(BaseModel):
   c_id: list[NumPositivo] | None = Field(default=None)
   f_id: list[NumPositivo] | None = Field(default=None)
 
-  @field_validator('pub_da', mode='after')
+  @field_validator("pub_da", mode="after")
   @classmethod
   def pub_da_validation(cls, date_value: datetime | date | None) -> datetime | None:
     if date_value is None:
       return None
     if isinstance(date_value, date):
       converted_date = datetime(year=date_value.year, month=date_value.month, day=date_value.day, tzinfo=UTC)
-      #print('date:', converted_date)
+      #print("date:", converted_date)
       return converted_date
     
     converted_date = datevalue_conv(date_value=date_value)
-    #print('datetime:', converted_date)
+    #print("datetime:", converted_date)
     return converted_date
 
-  @field_validator('pub_a', mode='after')
+  @field_validator("pub_a", mode="after")
   @classmethod
   def pub_a_validation(cls, date_value: datetime | date | None) -> datetime | None:
     if date_value is None:
         return None
     if isinstance(date_value, date):
       converted_date = datetime(year=date_value.year, month=date_value.month, day=date_value.day, hour=23, minute=59, second=59, microsecond=999999, tzinfo=UTC)
-      #print('date:', converted_date)
+      #print("date:", converted_date)
       return converted_date
       
     converted_date = datevalue_conv(date_value=date_value)
-    #print('datetime:', converted_date)
+    #print("datetime:", converted_date)
     return converted_date

@@ -11,12 +11,12 @@ from models.user_models import User
 from database import get_db
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl = 'api/users/login')
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl = "api/users/login")
 
 def jwt_create(data: dict, minutes_to_expiration: int = settings.access_token_expire_minutes) -> str:
   to_encode = data.copy()
   expiration_delta = datetime.now(UTC) + timedelta(minutes=minutes_to_expiration)
-  to_encode.update({'exp':expiration_delta})
+  to_encode.update({"exp":expiration_delta})
   encoded_token = jwt.encode(to_encode, settings.jwt_secret_key.get_secret_value(), algorithm=settings.algorithm)
   return encoded_token
     
@@ -27,15 +27,15 @@ class VerifyJWT():
   def __call__(self, token: Annotated[str, Depends(oauth2_scheme)]) -> int | None:
     try:
         payload = jwt.decode(
-          token, settings.jwt_secret_key.get_secret_value(), algorithms=[settings.algorithm], options={'require': ['exp', 'sub']}
+          token, settings.jwt_secret_key.get_secret_value(), algorithms=[settings.algorithm], options={"require": ["exp", "sub"]}
           )
     except jwt.InvalidTokenError:
-      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='JWT scaduto o non valido', headers={'WWW-Authenticate':'Bearer'})
+      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="JWT scaduto o non valido", headers={"WWW-Authenticate":"Bearer"})
     else:
       if self.return_user_id:
-        user_id = payload.get('sub')
+        user_id = payload.get("sub")
         if user_id == None:
-          raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='JWT scaduto o non valido', headers={'WWW-Authenticate':'Bearer'})
+          raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="JWT scaduto o non valido", headers={"WWW-Authenticate":"Bearer"})
         else:
           return int(user_id)
       else:
@@ -46,6 +46,6 @@ async def jwt_get_current_user(user_id: Annotated[int, Depends(VerifyJWT(return_
   user_query = await db.scalars(select(User).where(User.id == user_id))
   user = user_query.first()
   if user == None: 
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='JWT scaduto o non valido', headers={'WWW-Authenticate':'Bearer'})
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="JWT scaduto o non valido", headers={"WWW-Authenticate":"Bearer"})
   else:
     return user

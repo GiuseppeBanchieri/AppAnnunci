@@ -14,18 +14,18 @@ from config import settings
 
 
 router = APIRouter(
-  prefix='/api/users',
-  tags=['Authentication']
+  prefix="/api/users",
+  tags=["Authentication"]
 )
 
 
-@router.post('', response_model=UserResponsePrivate, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserResponsePrivate, status_code=status.HTTP_201_CREATED)
 async def create_user(new_user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
 
   existing_user_query = await db.scalars(select(User).where(User.email == new_user.email))
   existing_user_db = existing_user_query.first()
   if existing_user_db:
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Email già registrata')
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email già registrata")
   
   new_user_db = User(
     email = new_user.email,
@@ -41,7 +41,7 @@ async def create_user(new_user: UserCreate, db: Annotated[AsyncSession, Depends(
   return new_user_db
 
 
-@router.post('/login', response_model=JWToken)
+@router.post("/login", response_model=JWToken)
 async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: Annotated[AsyncSession, Depends(get_db)]):
   #Il campo username del formdata, che deve essere chiamato così per essere conforme a OAuth2, è la mail
 
@@ -53,51 +53,51 @@ async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: 
     password_verification = password.verify_password(form_data.password, user.password_hash)
 
   if password_verification == False:
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Email o password non corrette', headers={'WWW-Authenticate':'Bearer'})
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email o password non corrette", headers={"WWW-Authenticate":"Bearer"})
 
   return JWToken(
-    access_token=jwt.jwt_create(data={'sub': str(user.id)}),
-    type='bearer'
+    access_token=jwt.jwt_create(data={"sub": str(user.id)}),
+    type="bearer"
     )
 
 
-@router.get('/me', response_model=UserResponsePrivate)
+@router.get("/me", response_model=UserResponsePrivate)
 async def get_current_user(current_user: Annotated[User, Depends(jwt.jwt_get_current_user)]):
   return current_user
 
 
-@router.patch('/me/password', status_code=status.HTTP_200_OK)
+@router.patch("/me/password", status_code=status.HTTP_200_OK)
 async def cambio_password(password_data: ChangePasswordRequest, 
                           current_user: Annotated[User, Depends(jwt.jwt_get_current_user)], db: Annotated[AsyncSession, Depends(get_db)]):
 
   pw_verification = password.verify_password(password_data.current_password, current_user.password_hash)
   if not pw_verification or password_data.current_password == password_data.new_password:
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Password vecchia non corretta o uguale a password nuova')
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Password vecchia non corretta o uguale a password nuova")
   else:
     current_user.password_hash = password.hash_password(password_data.new_password)
     await db.commit()
 
 
-@router.patch('/{user_id}', response_model=UserResponsePrivate)
+@router.patch("/{user_id}", response_model=UserResponsePrivate)
 async def patch_user(user_id: int, user_modificato:UserPatch, db: Annotated[AsyncSession, Depends(get_db)],
                auth_id: Annotated[int, Depends(jwt.VerifyJWT(return_user_id=True))]):
   
   if user_id != auth_id:
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Utente non autorizzato a modificare questo profilo')
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Utente non autorizzato a modificare questo profilo")
   
   user_query = await db.scalars(select(User).where(User.id == user_id))
   user_db = user_query.first()
   if user_db is None:
-    raise HTTPException(status.HTTP_404_NOT_FOUND, detail='Errore: Utente selezionato non è presente nel DB')
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Errore: Utente selezionato non è presente nel DB")
   
   update_data = user_modificato.model_dump(exclude_unset=True, exclude_defaults=True)
   #Controllo che la mail nuova, se è parte della modifica, non sia già in db, in quanto ha la restrizione unique
-  nuova_email: str | None = update_data.get('email')
+  nuova_email: str | None = update_data.get("email")
   if nuova_email is not None and nuova_email != user_db.email:
     user_esistente_nuova_mail_query = await db.scalars(select(User).where(User.email == nuova_email))
     user_esistente_nuova_mail = user_esistente_nuova_mail_query.first()
     if user_esistente_nuova_mail is not None:
-      raise HTTPException(status.HTTP_400_BAD_REQUEST, detail='Indirizzo mail è già assegnato ad un utente')
+      raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Indirizzo mail è già assegnato ad un utente")
   for key, attr in update_data.items():
     setattr(user_db, key, attr)
   
@@ -107,22 +107,22 @@ async def patch_user(user_id: int, user_modificato:UserPatch, db: Annotated[Asyn
   return user_db
   
 
-@router.delete('/{user_id}', status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(user_id: int, db: Annotated[AsyncSession, Depends(get_db)],
                 auth_id: Annotated[int, Depends(jwt.VerifyJWT(return_user_id=True))]):
   
   if user_id != auth_id:
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Utente non autorizzato a cancellare questo profilo')
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Utente non autorizzato a cancellare questo profilo")
   user_query = await db.scalars(select(User).where(User.id == user_id))
   user_db = user_query.first()
   if user_db is None:
-    raise HTTPException(status.HTTP_404_NOT_FOUND, detail='Utente selezionato non è presente nel DB')
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Utente selezionato non è presente nel DB")
   else:
     await db.delete(user_db)
     await db.commit()
 
 
-@router.post('/password_dimenticata', status_code=status.HTTP_202_ACCEPTED)
+@router.post("/password_dimenticata", status_code=status.HTTP_202_ACCEPTED)
 async def password_dimenticata(request_data: ForgotPasswordRequest, db: Annotated[AsyncSession, Depends(get_db)]):
 #Chiamato quando si è dimenticata la password per mandare mail con link di recupero
 
@@ -146,7 +146,7 @@ async def password_dimenticata(request_data: ForgotPasswordRequest, db: Annotate
                                   token=token)
 
 
-@router.post('/password_reset', status_code=status.HTTP_200_OK)
+@router.post("/password_reset", status_code=status.HTTP_200_OK)
 async def reset_password(request_data: ResetPasswordRequest, db: Annotated[AsyncSession, Depends(get_db)]):
 #Chiamato dalla pagina di recupero della password linkata nella mail
 
@@ -155,18 +155,18 @@ async def reset_password(request_data: ResetPasswordRequest, db: Annotated[Async
   token_db = token_query.first()
 
   if token_db is None:
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Token non valido o scaduto')
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Token non valido o scaduto")
   if token_db.scadenza < datetime.now(UTC):
     await db.delete(token_db)
     await db.commit()
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Token non valido o scaduto')
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Token non valido o scaduto")
 
   user_query = await db.scalars(select(User).where(User.id == token_db.user_id))
   user_db = user_query.first()
   if user_db is None:
     await db.delete(token_db)
     await db.commit()
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Token non valido o scaduto')
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Token non valido o scaduto")
 
   user_db.password_hash = password.hash_password(request_data.new_password)
 

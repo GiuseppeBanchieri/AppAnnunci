@@ -16,6 +16,6 @@ app.include_router(annunci.router)
 app.include_router(users.router)
 app.include_router(metadati_annunci.router)
 
-@app.get('/api')
+@app.get("/api")
 def example():
-  return {'text': 'hello world'}
+  return {"text": "APi è online"}
